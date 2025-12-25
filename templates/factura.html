@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Factura Comercial</title>
+    <style>
+        /* 1. CONFIGURACIÓN DE PÁGINA */
+        @page {
+            size: A4;
+            margin-top: 2cm;
+            margin-left: 2cm;
+            margin-right: 2cm;
+            margin-bottom: 5cm; /* Espacio GRANDE reservado para el pie */
+            
+            /* AQUÍ ESTÁ LA MAGIA: Inyectamos el footer en el margen */
+            @bottom-center {
+                content: element(footer_content);
+                width: 100%;
+            }
+        }
+        
+        body {
+            font-family: 'Helvetica', Arial, sans-serif;
+            color: #333;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* 2. DEFINICIÓN DEL ELEMENTO 'RUNNING' */
+        .footer-element {
+            /* Esto lo saca del flujo normal y lo convierte en un recurso repetible */
+            position: running(footer_content);
+            width: 100%;
+            text-align: center;
+            font-size: 10px;
+            color: #666;
+            padding-top: 10px;
+            border-top: 1px solid #ccc;
+        }
+
+        /* Estilos de la tabla del footer */
+        .footer-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 5px;
+        }
+        .footer-table td {
+            vertical-align: top;
+            padding: 0 5px;
+            width: 33%; /* Forzamos columnas iguales */
+        }
+
+        /* --- RESTO DEL CSS (Header, Tablas, etc.) --- */
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .logo-img { max-width: 45px; height: auto; }
+        .invoice-title { font-size: 28px; font-weight: bold; color: #00aa9d; text-transform: uppercase; margin: 0; text-align: right; }
+
+        .bill-to {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-left: 5px solid #2c3e50;
+            margin-bottom: 30px;
+        }
+        
+        .items-table { width: 100%; border-collapse: collapse; margin-bottom: 30px; }
+        .items-table th { background-color: #2c3e50; color: #fff; padding: 10px; text-align: left; font-size: 11px; }
+        .items-table td { padding: 10px; border-bottom: 1px solid #eee; }
+        .text-right { text-align: right; }
+        .text-center { text-align: center; }
+
+        .totals-table { width: 40%; margin-left: auto; border-collapse: collapse; }
+        .totals-table td { padding: 5px 0; text-align: right; }
+        .grand-total { font-size: 18px; font-weight: bold; color: #2c3e50; border-top: 2px solid #2c3e50; padding-top: 10px !important; }
+    </style>
+</head>
+<body>
+
+    <div class="footer-element">
+        <table class="footer-table">
+            <tr>
+                <td style="text-align: left;">
+                    <strong>Información de Pago</strong><br>
+                    Bancolombia Ahorros<br>
+                    Cuenta N°: 123-000000-99<br>
+                    Titular: Soluciones S.A.S
+                </td>
+                <td style="text-align: center;">
+                    <strong>Términos</strong><br>
+                    Vence en 30 días.<br>
+                    Mora legal vigente.
+                </td>
+                <td style="text-align: right;">
+                    <strong>Contacto</strong><br>
+                    facturacion@dtruestar.com.co<br>
+                    www.dtruestar.com.co
+                </td>
+            </tr>
+        </table>
+        <div style="margin-top: 10px; font-size: 9px; color: #999;">
+            Autorización DIAN N° 18760000001. Representación gráfica de factura electrónica.
+        </div>
+    </div>
+
+    <table class="header-table">
+        <tr>
+            <td width="50%" style="vertical-align: top;">
+                <img src="logo.png" alt="Logo" class="logo-img"><br>
+                <strong>Soluciones Tecnológicas S.A.S</strong><br>
+                <span style="color: #666; font-size: 11px;">
+                    NIT: 900.800.700-1<br>
+                    Calle 100 # 15-20, Bogotá
+                </span>
+            </td>
+            <td width="50%" style="vertical-align: top; text-align: right;">
+                <h1 class="invoice-title">FACTURA</h1>
+                <p>
+                    <strong>N°:</strong> {{ numero_factura }}<br>
+                    <strong>Fecha:</strong> {{ fecha_emision }}<br>
+                    <strong>Vence:</strong> {{ fecha_vencimiento }}
+                </p>
+            </td>
+        </tr>
+    </table>
+
+    <div class="bill-to">
+        <h3 style="margin: 0 0 5px 0; color: #2c3e50; font-size: 12px;">FACTURAR A:</h3>
+        <div style="font-size: 16px; font-weight: bold;">{{ nombre_cliente }}</div>
+        <div>ID/NIT: {{ id_cliente }}</div>
+        <div>Email: {{ email_cliente }}</div>
+    </div>
+
+    <table class="items-table">
+        <thead>
+            <tr>
+                <th width="50%">Descripción</th>
+                <th width="15%" class="text-right">Precio</th>
+                <th width="15%" class="text-center">Cant.</th>
+                <th width="20%" class="text-right">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td><strong>{{ item.descripcion }}</strong></td>
+                <td class="text-right">${{ item.total }}</td>
+                <td class="text-center">{{ item.cantidad }}</td>
+                <td class="text-right"><strong>${{ item.total }}</strong></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <table class="totals-table">
+        <tr><td><strong>Subtotal:</strong></td><td>${{ subtotal }}</td></tr>
+        <tr><td><strong>IVA (19%):</strong></td><td>${{ iva }}</td></tr>
+        <tr><td class="grand-total">TOTAL A PAGAR:</td><td class="grand-total">${{ gran_total }}</td></tr>
+    </table>
+
+</body>
+</html>
